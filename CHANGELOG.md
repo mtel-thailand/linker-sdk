@@ -2,6 +2,49 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.10.4 — 2026-12-10
+
+Three Claude Messages fields now work like the Claude API: tool fields `strict` and `eager_input_streaming`, `stop_sequences`, and `output_config.format`. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
+
+### Added
+
+- **`output_config.format`** (structured output, #1): `{"type": "json_schema", "schema": {...}}`. The Claude API enforces the schema. The answer is one text block with the JSON, stream and non-stream. Object schemas, also nested ones, must set `"additionalProperties": false`.
+- **`stop_sequences`** (#2): the answer stops at the first match. The response has `stop_reason: "stop_sequence"` and `stop_sequence` (the matched text, which is not in the answer text). A match before any text returns HTTP 200 with empty `content`, as on the Claude API.
+- **Tool fields `strict` and `eager_input_streaming`** (#3): accepted. With `strict: true`, every object schema in `input_schema` must set `"additionalProperties": false`, as on the Claude API.
+
+### Changed (error messages)
+
+All of these return HTTP 400 `invalid_request_error` with the Claude API message:
+
+| Request | Message |
+| --- | --- |
+| `output_config` is not an object | `output_config: Input does not match the expected shape.` |
+| unknown key in `output_config` | `output_config.<key>: Extra inputs are not permitted` (before: `only output_config.effort is supported`) |
+| `format.type` missing or not `json_schema` | `output_config.format.type: Field required` / `Input should be 'json_schema'` |
+| `format.schema` missing or not an object | `output_config.format.schema: Field required` / `Input should be an object` |
+| open object schema | `output_config.format.schema: For 'object' type, 'additionalProperties' must be explicitly set to false` |
+| `stop_sequences` not an array | `stop_sequences: Input should be a valid array` |
+| an item is not a string | `stop_sequences.N: Input should be a valid string` |
+| an empty item / an item with only whitespace | `stop_sequences: each stop sequence must be non-empty` / `each stop sequence must contain non-whitespace` |
+| more than 2,500 characters in total | `stop_sequences: total length: 0..2,500` |
+| `strict` or `eager_input_streaming` not a boolean | `tools.N.custom.strict: Input should be a valid boolean` (`eager_input_streaming` also accepts `null`) |
+| `strict: true` with an open object schema | `tools.N.custom: For 'object' type, 'additionalProperties' must be explicitly set to false` |
+| other unknown tool field | `tools.N.custom.<field>: Extra inputs are not permitted` (before: `unsupported tool field: <field>`) |
+
+The checks run in the Claude API's order. For example, an invalid `output_config.effort` is reported before an invalid `format`.
+
+### Known limits
+
+- With `strict: true` on a tool, the schema is checked, but the tool input in the answer is not enforced against it.
+- `eager_input_streaming` is accepted, but tool input is not streamed earlier.
+- `effort: "none"` is still refused (since v2026.12.10.2). A request with `format` must also send a valid effort or none at all.
+
+### Fixed issues
+
+- #1 Claude: support `output_config.format` (structured output)
+- #2 Claude: support `stop_sequences`
+- #3 Claude: accept tool fields `eager_input_streaming` and `strict`
+
 ## v2026.12.10.3 — 2026-12-10
 
 `thinking: {"type": "between_tools"}` and `thinking: disabled` on `claude-opus-5` now follow the Claude Messages API. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
