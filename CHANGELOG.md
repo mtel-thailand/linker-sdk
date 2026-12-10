@@ -2,6 +2,32 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.10.2 — 2026-12-10
+
+Claude effort and thinking now follow the Claude Messages API. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
+
+### Changed (breaking)
+
+- **`thinking: {"type": "disabled"}` now returns HTTP 400 where the Claude API refuses it.** Before: HTTP 200.
+  - `claude-opus-5-5` (any effort), `claude-fable-5-1`, `claude-fable-5-2`: `"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.`
+  - `claude-sonnet-5-5` (any effort): `To turn thinking off on this model, send "thinking": {"type": "between_tools"} instead of {"type": "disabled"}. ...`
+  - `claude-haiku-5-5` at effort `xhigh` or `max`: `output_config.effort 'xhigh' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.`
+- Still accepted (HTTP 200), as on the Claude API: `thinking: disabled` on `claude-haiku-5-5` at no effort, `medium` or `high`, and on `claude-sonnet-5` at any effort.
+
+### Changed
+
+- **Effort values** (`output_config.effort`, `effort`, `reasoning_effort`) must be `low`, `medium`, `high`, `xhigh` or `max`, in lower case. Any other value, for example `none`, an empty string or `HIGH`, returns HTTP 400 `output_config.effort: Input should be 'low', 'medium', 'high', 'xhigh' or 'max'`. `none` is not mapped to `low`: send `low` for the lowest effort.
+- **`xhigh` on `claude-opus-4-6` and `claude-sonnet-4-6`** returns HTTP 400 `This model does not support effort level 'xhigh'. Supported levels: high, low, max, medium.` Before, the request went upstream.
+- **No effort value:** unchanged. The model default applies (`medium` on Opus 5.5 and Haiku 5.5, `high` on other models).
+
+### Fixed issues
+
+- #4 Claude: decide how to handle `output_config.effort "none"`.
+
+### Known limits
+
+- `thinking: {"type": "between_tools"}` is not supported yet (#10). Sonnet 5.5 clients cannot turn up-front thinking off through Linker until it is.
+
 ## v2026.12.10.1 — 2026-12-10
 
 GPT routes now follow the official OpenAI API more closely. Claude and Gemini routes are unchanged.
