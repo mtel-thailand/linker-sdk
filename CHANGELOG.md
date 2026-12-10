@@ -2,6 +2,34 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.10.3 — 2026-12-10
+
+`thinking: {"type": "between_tools"}` and `thinking: disabled` on `claude-opus-5` now follow the Claude Messages API. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
+
+### Changed
+
+- **`thinking: {"type": "between_tools"}`** is now recognised. Before, every model returned HTTP 400 `unsupported thinking type`.
+  - On every model except `claude-sonnet-5-5`: HTTP 400 `"thinking.type.between_tools" is not supported for this model.` (the Claude API message).
+  - On `claude-sonnet-5-5` at effort `xhigh` or `max`: HTTP 400 `output_config.effort 'max' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.` (the Claude API message).
+  - On `claude-sonnet-5-5` at no effort, `low`, `medium` or `high`: HTTP 400 `"thinking.type.between_tools" is not supported through Linker yet. ...`. The Claude API accepts this request, but Linker cannot pass it upstream yet (#10). To reduce thinking on this model, send `thinking: {"type": "adaptive"}` with a low `output_config.effort`.
+
+### Changed (breaking)
+
+- **`thinking: disabled` on `claude-opus-5` at effort `xhigh` or `max`** returns HTTP 400 `output_config.effort 'xhigh' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.` Before: HTTP 200. At no effort or `high` it is still accepted, as on the Claude API.
+
+### Which models accept which thinking-off type (Claude API, 2026-12-10)
+
+| Model | `between_tools` | `disabled` |
+| --- | --- | --- |
+| `claude-sonnet-5-5` | API: effort `high` or below. Linker: not yet (#10) | 400 |
+| `claude-haiku-5-5`, `claude-opus-5` | 400 | effort `high` or below |
+| `claude-sonnet-5`, `claude-opus-4-8`, `claude-sonnet-4-6`, `claude-haiku-4-5` | 400 | accepted |
+| `claude-opus-5-5`, `claude-fable-5-1`, `claude-fable-5-2` | 400 | 400 |
+
+### Known limits
+
+- #10 stays open: Linker cannot send `between_tools` upstream yet, so Sonnet 5.5 clients cannot turn up-front thinking off through Linker.
+
 ## v2026.12.10.2 — 2026-12-10
 
 Claude effort and thinking now follow the Claude Messages API. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
