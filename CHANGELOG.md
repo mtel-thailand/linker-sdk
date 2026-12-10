@@ -2,6 +2,37 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.10.5 — 2026-12-10
+
+Four Claude Messages changes. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
+
+### Changed (breaking)
+
+- **Served Claude models** (#5): only the latest model of each family is served: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2`. Any other Claude model ID returns HTTP 404 `not_found_error` with the Claude API text, at once:
+  - `model: <id>`, for example `model: claude-sonnet-5`.
+  - `model: <id> was not found. Did you mean <served id>?` when only the punctuation differs, for example `claude-opus-5.5`.
+  - Before: any name that started with `claude` was sent upstream and failed after 2–5 s with a generic 400.
+  - No longer served: `claude-sonnet-5`, `claude-fable-5-1` and older Claude 4.x and 5.0 IDs.
+  - Request body errors (HTTP 400) are still reported before the model error, as on the Claude API.
+
+### Added
+
+- **`thinking: {"type": "between_tools"}` on `claude-sonnet-5-5`** (#10) at no effort, `low`, `medium` or `high`. The model does not think before it answers. Before: HTTP 400 `"thinking.type.between_tools" is not supported through Linker yet.` Unchanged, as on the Claude API: HTTP 400 on every other model, and on `claude-sonnet-5-5` at `xhigh` or `max`.
+- **`Retry-After`** (#7) on the HTTP 503 `inference backend unavailable` that Claude returns when no upstream capacity is free. The value is in seconds. Wait that long before you retry.
+
+### Changed
+
+- **Upstream refusals keep their reason** (#6). When the Claude API refuses a request, the client gets the API status, type and message. Before: always HTTP 400 `claude rejected the request: unsupported model or parameters`.
+  - Example: HTTP 400 `invalid_request_error` `output_config.format.schema: For 'array' type, property 'prefixItems' is not supported`.
+  - Strings that look like keys are shown as `<redacted>`. The message is at most 500 characters.
+
+### Fixed issues
+
+- #5 Claude: reject unknown model IDs before the upstream call
+- #6 Claude: return the reason when the upstream refuses a request (400)
+- #7 Claude: add Retry-After to the 503 for no free capacity
+- #10 Claude: support thinking "between_tools"
+
 ## v2026.12.10.4 — 2026-12-10
 
 Three Claude Messages fields now work like the Claude API: tool fields `strict` and `eager_input_streaming`, `stop_sequences`, and `output_config.format`. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
