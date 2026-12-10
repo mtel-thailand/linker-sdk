@@ -2,6 +2,24 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.10.6 — 2026-12-10
+
+Two Claude Messages changes. GPT and Gemini routes are unchanged.
+
+### Fixed
+
+- **Tool calls keep the input that the model wrote** (#9). Before: a tool call could fail with HTTP 502 `claude worker failed: tool_capture` (on a stream: HTTP 200, then an `error` event) when the model wrote a number, boolean, array or object value as a JSON string, for example `"days": "5"`. Now the tool call is returned with the input exactly as the model wrote it, as on the Claude API. Check tool input against your schema, as you would with the Claude API.
+
+### Changed
+
+- **`event: ping` on Claude streams** (#8). While the model works and sends nothing else, the stream sends `event: ping` with `data: {"type": "ping"}` about every 15 s, as the Claude API does. Ignore it. Before: no bytes at all during a long silent phase.
+- **Timeouts are reported as timeouts** (#8). When the upstream stream stays silent too long, the client gets HTTP 504 `api_error` `claude worker timed out` (on a stream: an `error` event after HTTP 200). Before: in some cases HTTP 502 `claude worker failed: protocol`. After such a cut, Linker no longer sends the same request upstream a second time.
+
+### Issues
+
+- #9 Claude: tool calls can fail with "claude worker failed: tool_capture" (fixed)
+- #8 Claude: large agent requests fail with "claude worker timed out" (partly addressed, stays open)
+
 ## v2026.12.10.5 — 2026-12-10
 
 Four Claude Messages changes. Each rule copies a direct Claude API answer of 2026-12-10. Refused requests are answered at once (about 0.1 s) and use no tokens. GPT and Gemini routes are unchanged.
