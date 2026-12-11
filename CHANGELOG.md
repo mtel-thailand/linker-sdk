@@ -1,5 +1,13 @@
 # Changelog
 
+## v2026.12.11.5 — 2026-12-11
+
+Claude route (`/v1/messages`), all Claude models. Fixes #11.
+
+- **Timeout error type.** A Claude timeout now returns `error.type: "timeout_error"`, as the Claude API does. Before: `api_error`. The HTTP status (504) and the message (`claude worker timed out`) do not change. In a stream, the timeout arrives as `event: error` with the same body, after HTTP 200.
+- **No 600 s limit on streams.** Before, every Claude request stopped after 600 s. Now only a request without streaming has the 600 s limit, as on the Claude API. A stream (`"stream": true`) stops only when no output arrives for 120 s, or after a 60-minute safety limit. During long silent phases, the stream sends `event: ping` about every 15 s.
+- **Client action.** For long outputs (large `max_tokens`, long thinking, large tool inputs), send `"stream": true`. Code that checks `error.type == "timeout_error"` now matches Linker timeouts.
+
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
 ## v2026.12.11.2 — 2026-12-11
