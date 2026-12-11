@@ -2,6 +2,28 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.11.2 — 2026-12-11
+
+One change to the key headers of the Gemini image routes under `/p/gemini`. Other routes are unchanged.
+
+### Changed (breaking)
+
+- **Key headers on `/p/gemini`**: send your Linker key in `Authorization: Bearer <key>` or `x-api-key: <key>`, as on the Claude and GPT routes. A key in `x-goog-api-key` now returns HTTP 401 `UNAUTHENTICATED` (`API key not valid`). Before (v2026.12.10.8): `x-goog-api-key` was also accepted.
+  - Routes: `POST /p/gemini/v1beta/models/<model>:generateContent` and `GET /p/gemini/v1beta/models`.
+  - You do not need a Google API key. Linker calls the image server with its own separate server key, and your key is not sent there.
+  - A Google SDK sends its key in `x-goog-api-key`, so it needs a custom header. Plain HTTP works.
+  - The Gemini Interactions routes (`/p/antigravity/v1beta/interactions`) are unchanged: they still take the Linker key in `x-goog-api-key`.
+
+```sh
+curl -sS -X POST --max-time 900 \
+  "https://linker.mtel.cloud/p/gemini/v1beta/models/gemini-nano-banana-3:generateContent" \
+  -H "Authorization: Bearer $LINKER_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"contents": [{"parts": [{"text": "draw a small red apple on a white table"}]}],
+       "generationConfig": {"imageConfig": {"aspectRatio": "1:1"}}}'
+```
+
+- **Live check** (2026-12-11, both hosts): the model list returned HTTP 200 with `Authorization: Bearer` and with `x-api-key`, and HTTP 401 with `x-goog-api-key`. One image call with `Authorization: Bearer` returned HTTP 200 with one image.
+
 ## v2026.12.10.8 — 2026-12-10
 
 New provider path `/p/gemini` for Gemini image models. Claude, GPT and the Gemini Interactions routes are unchanged.
@@ -10,7 +32,7 @@ New provider path `/p/gemini` for Gemini image models. Claude, GPT and the Gemin
 
 - **`POST /p/gemini/v1beta/models/<model>:generateContent`**: takes a Gemini API `generateContent` request and returns one image as base64 in `candidates[0].content.parts[].inlineData`. Read `mimeType` for the file type. Before: the path returned HTTP 404.
 - **`GET /p/gemini/v1beta/models`**: lists the image models. On 2026-12-10: `gemini-nano-banana-3`, `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-3-pro-image`, `gemini-2.5-flash-image`.
-- **Authentication**: your Linker key in `x-goog-api-key`, `Authorization: Bearer` or `x-api-key`.
+- **Authentication**: your Linker key in `x-goog-api-key`, `Authorization: Bearer` or `x-api-key`. Changed in v2026.12.11.2: only `Authorization: Bearer` and `x-api-key`.
 - **Live check** (2026-12-10, one call per model, `imageConfig.aspectRatio` `1:1`): each of the six models returned HTTP 200 with one image in 18 to 27 s. Five models returned JPEG, and `gemini-2.5-flash-image` returned PNG.
 
 ### Behaviour and limits
