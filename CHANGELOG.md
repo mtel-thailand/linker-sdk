@@ -2,6 +2,31 @@
 
 Client-visible changes to the Linker API. Versions are `vYYYY.MM.DD.N`: the UTC deploy date and the deploy number of that day.
 
+## v2026.12.10.8 — 2026-12-10
+
+New provider path `/p/gemini` for Gemini image models. Claude, GPT and the Gemini Interactions routes are unchanged.
+
+### Added
+
+- **`POST /p/gemini/v1beta/models/<model>:generateContent`**: takes a Gemini API `generateContent` request and returns one image as base64 in `candidates[0].content.parts[].inlineData`. Read `mimeType` for the file type. Before: the path returned HTTP 404.
+- **`GET /p/gemini/v1beta/models`**: lists the image models. On 2026-12-10: `gemini-nano-banana-3`, `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-3-pro-image`, `gemini-2.5-flash-image`.
+- **Authentication**: your Linker key in `x-goog-api-key`, `Authorization: Bearer` or `x-api-key`.
+- **Live check** (2026-12-10, one call per model, `imageConfig.aspectRatio` `1:1`): each of the six models returned HTTP 200 with one image in 18 to 27 s. Five models returned JPEG, and `gemini-2.5-flash-image` returned PNG.
+
+### Behaviour and limits
+
+- Linker sends the body unchanged to an image server and returns its answer unchanged. Linker never sends a request twice.
+- One user turn in `contents`, text parts and up to 4 `inlineData` images (PNG, JPEG, WebP), body under 32 MiB. There is no streaming: other methods, for example `:streamGenerateContent`, return HTTP 404.
+- Each model accepts only some `generationConfig` settings (`imageConfig.aspectRatio`, `imageConfig.imageSize`, `thinkingConfig.thinkingLevel`, `responseModalities`, `temperature`, `topP`). A field or value that the model does not have returns HTTP 400, and the message names the field. Example: `unsupported_field: generationConfig.seed`.
+- `systemInstruction`, `stopSequences`, `maxOutputTokens`, `seed`, `topK` and multi-turn history do not work.
+- Set a client timeout of 15 minutes. Calls over the image server's limit wait for a free slot. Linker ends a call after 900 s with HTTP 504.
+- Do not send a request again after a client timeout, an HTTP 504, or an HTTP 500 whose message has `prompt sent: True`. The first call can still generate its image.
+- Errors: `{"error": {"code": <HTTP status>, "message": "...", "status": "..."}}`. HTTP 500 also reports an upstream rate limit and a prompt that the model refuses ("model finished with no image"). The official API returns HTTP 200 with a `finishReason` for a refusal.
+- Differences from the official API: `finishReason` is always `STOP`, `thoughtSignature` and `usageMetadata.serviceTier` are null, and `usageMetadata`, `groundingMetadata` and `responseId` can be null.
+- Not tested through Linker: reference images, and settings other than `aspectRatio` `1:1`.
+
+`https://linker.mtel.cloud/llms.txt` has the section "Gemini image models (generateContent)".
+
 ## v2026.12.10.6 — 2026-12-10
 
 Two Claude Messages changes. GPT and Gemini routes are unchanged.
