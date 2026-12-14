@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.12.14.8 — 2026-12-14
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): Linker now checks access to Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 before sending a request. Previously, selection could include a destination without access to the requested model. A known limit on one model no longer excludes other models. If no verified destination is available, Linker returns HTTP 503 with `Retry-After`. Linker does not replay requests. No client changes are required.
+
 ## v2026.12.14.7 — 2026-12-14
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 now use less built-in prompt text. Usage reports actual input counts instead of subtracting a fixed allowance. Linker preserves client system text, including an existing billing header, to prevent the HTTP 502 described in #14. No client changes are required.
