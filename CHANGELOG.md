@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.12.14.7 — 2026-12-14
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 now use less built-in prompt text. Usage reports actual input counts instead of subtracting a fixed allowance. Linker preserves client system text, including an existing billing header, to prevent the HTTP 502 described in #14. No client changes are required.
+
 ## v2026.12.14.4 — 2026-12-14
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): restored the previous prompt handling for Haiku 5.5, Sonnet 5.5 and Opus 5.5 at 13:20 UTC after the HTTP 502 errors in v2026.12.14.3. No client change is needed. Investigation continues in #14.
