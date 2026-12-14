@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.12.14.9 — 2026-12-14
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2: JSON and streaming replies now omit empty `context_management` placeholders and preserve actual edits. Previously, clients could receive null or empty edit lists. Responses now include a `request-id` header for Linker correlation, not an Anthropic ID. Streams now specify `text/event-stream; charset=utf-8`. This change does not alter thinking settings or token accounting. Fixes #15.
+
 ## v2026.12.14.8 — 2026-12-14
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): Linker now checks access to Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 before sending a request. Previously, selection could include a destination without access to the requested model. A known limit on one model no longer excludes other models. If no verified destination is available, Linker returns HTTP 503 with `Retry-After`. Linker does not replay requests. No client changes are required.
