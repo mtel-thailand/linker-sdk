@@ -1,5 +1,13 @@
 # Changelog
 
+## v2026.12.14.4 — 2026-12-14
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): restored the previous prompt handling for Haiku 5.5, Sonnet 5.5 and Opus 5.5 at 13:20 UTC after the HTTP 502 errors in v2026.12.14.3. No client change is needed. Investigation continues in #14.
+
+## v2026.12.14.3 — 2026-12-14
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): a change reduced prompt overhead for Haiku 5.5, Sonnet 5.5 and Opus 5.5. Seven non-streaming Opus 5.5 requests returned HTTP 502 during rollout. The change was rolled back in v2026.12.14.4. See #14.
+
 ## v2026.12.11.5 — 2026-12-11
 
 Claude route (`/v1/messages`), all Claude models. Fixes #11.
