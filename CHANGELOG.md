@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.12.15.6 — 2026-12-15
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2: Linker stopped adding automatic one-hour cache writes (#18). During this first rollout step, requests could miss the cache even with an explicit breakpoint. The next release forwards caller settings. Usage counters and prices did not change.
+
 ## v2026.12.15.5 — 2026-12-15
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 now preserve native conversation roles for all clients instead of adding transcript instructions and role labels. This fixes extra input when history starts (#16). No special header is required.
