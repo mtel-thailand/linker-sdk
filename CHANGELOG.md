@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.15.5 — 2026-12-15
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 now preserve native conversation roles for all clients instead of adding transcript instructions and role labels. This fixes extra input when history starts (#16). No special header is required.
+
+Alternate user and assistant turns, starting and ending with a user. Preserve signed thinking blocks. Start the next user turn with one result for each tool call. Missing signatures and unmatched tool results return HTTP 400.
+
 ## v2026.12.14.9 — 2026-12-14
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2: JSON and streaming replies now omit empty `context_management` placeholders and preserve actual edits. Previously, clients could receive null or empty edit lists. Responses now include a `request-id` header for Linker correlation, not an Anthropic ID. Streams now specify `text/event-stream; charset=utf-8`. This change does not alter thinking settings or token accounting. Fixes #15.
