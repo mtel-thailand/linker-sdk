@@ -1,5 +1,13 @@
 # Changelog
 
+## v2026.12.15.7 — 2026-12-15
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2:
+
+- Caching is opt-in. Linker now forwards `cache_control` instead of replacing caller settings. Omit `ttl` for five minutes, or request `5m` or `1h`. If you relied on automatic caching, add `cache_control` to eligible requests. Fixes #18.
+- Linker preserves original image bytes and types, including images in tool results. Invalid images now return HTTP 400 instead of a successful response after resizing or text substitution. Valid large images can use more input tokens. Fixes #19.
+- Replay the original assistant content in order. Keep signed thinking even when the visible text is empty. Linker now preserves redacted data and streaming signature fragments. Invalid signatures return HTTP 400 instead of silently losing the thinking block. Fixes #20.
+
 ## v2026.12.15.6 — 2026-12-15
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2: Linker stopped adding automatic one-hour cache writes (#18). During this first rollout step, requests could miss the cache even with an explicit breakpoint. The next release forwards caller settings. Usage counters and prices did not change.
