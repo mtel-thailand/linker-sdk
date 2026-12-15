@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.15.8 — 2026-12-15
+
+Both `/v1/messages` and `/p/anthropic/v1/messages` now accept `claude-opus-4-8` alongside `claude-opus-5-5`. Previously, Opus 4.8 returned 404. No special header is required (#21).
+
+Opus 4.8 supports named and `any` tool choices, including with adaptive thinking. Omit `temperature` or set it to 1. For thinking, use `adaptive` or `disabled`. Manual `enabled` thinking and unsupported temperature values return 400.
+
 ## v2026.12.15.7 — 2026-12-15
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2:
