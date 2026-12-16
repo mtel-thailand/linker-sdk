@@ -1,5 +1,18 @@
 # Changelog
 
+## v2026.12.16.6 — 2026-12-16
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) for all served Claude models: a message with `role: "system"` in `messages[]` is now accepted in a conversation with more than one message. Previously, such a request returned HTTP 400 `native history role must be user or assistant`. Fixes #28.
+
+Linker gives the system text to the model as user text with the label `[System]`, in the position where you put it. A system text between a tool call and its result goes after the result.
+
+Still HTTP 400 before dispatch:
+
+- a conversation whose first or last message, not counting system messages, is not a `user` message
+- a system message with content that is not text
+
+Checked live on `claude-haiku-5-5` without streaming.
+
 ## v2026.12.16.5 — 2026-12-16
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) now accepts Anthropic-defined tools on all five Claude models (#27, #26). Previously, every tool without `input_schema` returned 400 `only standard tools with input_schema are supported`, and tool search was skipped without an error.
