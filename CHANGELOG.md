@@ -1,5 +1,23 @@
 # Changelog
 
+## v2026.12.16.7 — 2026-12-16
+
+New provider route `/p/lumina` for media generation. Previously, the route returned 404. Use your Linker key. The client guide (`/llms.txt`, section "Lumina media") has the request fields and limits.
+
+- **Images:** `POST /p/lumina/api/v3/images/generations` with `seedream-4.0`, `seedream-4.5`, `seedream-5.0-lite`, `seedream-5.0-pro` or `seedream-5.5`. The response has the image URL.
+- **Video:** `POST /p/lumina/api/v3/contents/generations/tasks` with `seedance-1.0`, `seedance-1.0-fast`, `seedance-1.0-pro`, `seedance-2.0-mini`, `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.5` or `seedance-2.5-flash`. Poll `GET` on the same path with `/{id}`.
+- **Audio:** `POST /p/lumina/api/v1/audio/generations/tasks` with `seed-audio-1.0` or `seed-speech-2.0`. `GET /p/lumina/api/v1/audio/voices` lists the voice IDs for speech. Poll `GET` on the same path with `/{id}`.
+- **Catalog:** `GET /p/lumina/api/v3/models` lists the 15 models. The catalog lists supported requests, not current availability.
+
+Every accepted create request can spend credits. Send each request once. Do not send it again after a timeout or an unclear result. Only the key that created a task can read it.
+
+Checked live on 2026-12-16 with one request per model at the cheapest settings: the five image models, both audio models, `seedance-1.0`, `seedance-1.0-fast`, `seedance-2.0-mini` and `seedance-2.5-flash` returned media.
+
+Known problems:
+
+- `seedance-2.0`, `seedance-2.0-fast` and `seedance-2.5`: the task ended with `GenerationFailed` (#29).
+- `seedance-1.0-pro`: the roles `first_frame` and `last_frame` return 400, and two `reference_image` items returned 502 (#30).
+
 ## v2026.12.16.6 — 2026-12-16
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) for all served Claude models: a message with `role: "system"` in `messages[]` is now accepted in a conversation with more than one message. Previously, such a request returned HTTP 400 `native history role must be user or assistant`. Fixes #28.
