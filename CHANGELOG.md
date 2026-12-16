@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.12.16.4 — 2026-12-16
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) for all served Claude models: consecutive messages with the same role now combine into one turn, as on the Claude API. Previously, `user, user` and `user, assistant, assistant, user` returned HTTP 400 `native history must alternate roles and start and end with user`. Block order, tool results and signed thinking are preserved. Invalid tool pairing and assistant prefill still return HTTP 400 before dispatch. Fixes #22.
+
 ## v2026.12.16.1 — 2026-12-16
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): `thinking: {"type": "disabled"}` now turns thinking off. Previously, Linker sent adaptive thinking instead, so `claude-haiku-5-5` still returned `thinking` blocks and could use all of a small `max_tokens` before any text. Fixes #23.
