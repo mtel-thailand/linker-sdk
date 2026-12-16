@@ -1,5 +1,14 @@
 # Changelog
 
+## v2026.12.16.5 — 2026-12-16
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) now accepts Anthropic-defined tools on all five Claude models (#27, #26). Previously, every tool without `input_schema` returned 400 `only standard tools with input_schema are supported`, and tool search was skipped without an error.
+
+- **You run the tool:** `memory_20250818`, `bash_20250124`, `text_editor_20250728`, `text_editor_20250124`, `computer_toolset_20260801`, `computer_20251124`, `computer_20250124`, `browser_toolset_20260801`, `wait_20261101`. Linker returns the `tool_use` call. Send the `tool_result` in the next request.
+- **The Claude API runs the tool:** `web_search_20250305`, `web_fetch_20250910`, `advisor_20260301` and tool search (`tool_search_tool_regex_20251119`, `tool_search_tool_bm25_20251119` and the undated names). `defer_loading: true` now applies when the request has a tool search tool. Replay the whole assistant `content`, with its server tool blocks and citations, in the next request.
+- **Model limits are those of the Claude API.** For example `text_editor_20250124` and `computer_20250124` return its 400 on the 5.x models, and `computer_20251124` works only on `claude-opus-4-8`.
+- **Not supported yet:** `web_search_20260318`, `web_search_20260209`, `web_fetch_20260318`, `web_fetch_20260309`, `web_fetch_20260209`, every `code_execution_*` version and the MCP connector (`mcp_toolset`, `mcp_servers`). These return 400 with a message that names the type and #27. Use `web_search_20250305` and `web_fetch_20250910` until then.
+
 ## v2026.12.16.4 — 2026-12-16
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) for all served Claude models: consecutive messages with the same role now combine into one turn, as on the Claude API. Previously, `user, user` and `user, assistant, assistant, user` returned HTTP 400 `native history must alternate roles and start and end with user`. Block order, tool results and signed thinking are preserved. Invalid tool pairing and assistant prefill still return HTTP 400 before dispatch. Fixes #22.
