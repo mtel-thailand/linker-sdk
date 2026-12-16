@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.16.1 — 2026-12-16
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`): `thinking: {"type": "disabled"}` now turns thinking off. Previously, Linker sent adaptive thinking instead, so `claude-haiku-5-5` still returned `thinking` blocks and could use all of a small `max_tokens` before any text. Fixes #23.
+
+A request with no `thinking` field is unchanged: Haiku 5.5 thinks by default, as on the Claude API. To get text within a small `max_tokens`, send `disabled` or raise the limit. Models that refuse `disabled` still return 400.
+
 ## v2026.12.15.8 — 2026-12-15
 
 Both `/v1/messages` and `/p/anthropic/v1/messages` now accept `claude-opus-4-8` alongside `claude-opus-5-5`. Previously, Opus 4.8 returned 404. No special header is required (#21).
