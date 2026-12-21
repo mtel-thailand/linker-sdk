@@ -1,5 +1,12 @@
 # Changelog
 
+## v2026.12.21.3 — 2026-12-21
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-opus-4-8` and `claude-fable-5-2`:
+
+- **Fixed #32.** Linker previously returned HTTP 400 for a `tool_reference` inside `tool_result.content`. Without tool search, a reference to a declared tool now becomes a text marker in the same position. It does not load or run the tool. With tool search, replay the original assistant search result instead.
+- **Added direct web calls (#27).** `web_search_20260318`, `web_search_20260209`, `web_fetch_20260318`, `web_fetch_20260309` and `web_fetch_20260209` previously returned HTTP 400. They now work when the tool explicitly sets `"allowed_callers":["direct"]`. This disables dynamic filtering. Omitting this option on these five versions, using other caller settings or requesting `code_execution_*` still returns HTTP 400.
+
 ## v2026.12.16.7 — 2026-12-16
 
 New provider route `/p/lumina` for media generation. Previously, the route returned 404. Use your Linker key. The client guide (`/llms.txt`, section "Lumina media") has the request fields and limits.
