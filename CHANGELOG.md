@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.21.4 — 2026-12-21
+
+Fixed #12: `GET /p/openai/v1/models` no longer lists `ultra` in `supported_reasoning_levels`. The catalog previously offered it for `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-5.6-sol` and `gpt-5.6-terra`.
+
+`ultra` is a client preset, not an API effort. For maximum reasoning without automatic delegation, use `"reasoning":{"effort":"max"}` on `/v1/responses` or `/p/openai/v1/responses`. Linker forwards the requested effort unchanged. Explicit `ultra` requests still return HTTP 400.
+
 ## v2026.12.21.3 — 2026-12-21
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-opus-4-8` and `claude-fable-5-2`:
