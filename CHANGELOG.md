@@ -1,5 +1,14 @@
 # Changelog
 
+## v2026.12.22.2 — 2026-12-22
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on `claude-opus-4-8`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` and `claude-fable-5-2`:
+
+- Linker preserves client system text that begins with the reserved billing prefix (#14).
+- A duplicate attempt could hide the original model denial. Linker now sends at most one upstream Messages request per turn and preserves the original 400 or 404 reason (#6).
+
+The model list and client authentication are unchanged.
+
 ## v2026.12.22.1 — 2026-12-22
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on `claude-opus-4-8`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` and `claude-fable-5-2`:
