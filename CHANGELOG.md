@@ -1,5 +1,15 @@
 # Changelog
 
+## v2026.12.22.5 — 2026-12-22
+
+GPT models on Linker (verified with `gpt-6.3-astra`):
+
+- `/p/openai/v1/messages` and `/v1/messages` no longer add a default instruction or insert separators between system text blocks. Include your own spaces and line breaks. Linker preserves `max` effort instead of reducing it to `xhigh`, forwards explicit tool strictness and returns refusal text (#35).
+- Both Messages paths now forward supported user images and tool attachments instead of rejecting images or replacing tool data with text. Invalid sources and unsupported tool-result blocks return 400 with a location. Model support varies (#17, #35).
+- `/v1/responses` now preserves compatible streaming requests byte for byte. Valid incomplete JSON responses return HTTP 200 with available output instead of 502. Check `status` and `incomplete_details` (#36).
+
+For unmodified streaming on `/v1/responses` or `/p/openai/v1/responses`, send list input, `"stream":true` and `"store":false`. GPT Messages still does not enforce `max_tokens` or `stop_sequences`.
+
 ## v2026.12.22.4 — 2026-12-22
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) now accepts `claude-fable-5-1` again. Previously, requests for this ID returned 404. Select `claude-fable-5-1` or `claude-fable-5-2` by the exact ID. The other six models and client authentication are unchanged (#5, #21).
