@@ -1,5 +1,14 @@
 # Changelog
 
+## v2026.12.22.1 — 2026-12-22
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on `claude-opus-4-8`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` and `claude-fable-5-2`:
+
+- Linker now returns HTTP 502 `api_error` before sending content if the response model is missing or differs from the requested ID. Previously, Linker could return a substitute model with `x-mtel-fallback-model`.
+- An empty reply with `stop_reason: "schema_enforcement_failed"` now returns HTTP 200 instead of 502. Check the stop reason before parsing the result.
+
+This release does not change the model list.
+
 ## v2026.12.21.4 — 2026-12-21
 
 Fixed #12: `GET /p/openai/v1/models` no longer lists `ultra` in `supported_reasoning_levels`. The catalog previously offered it for `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-5.6-sol` and `gpt-5.6-terra`.
