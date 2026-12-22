@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.22.4 — 2026-12-22
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) now accepts `claude-fable-5-1` again. Previously, requests for this ID returned 404. Select `claude-fable-5-1` or `claude-fable-5-2` by the exact ID. The other six models and client authentication are unchanged (#5, #21).
+
+For Fable 5.1, omit `thinking` or use `{"type":"adaptive"}`. Omit `temperature` or set it to 1. Forced tool choices (`any` and `tool`) return 400.
+
 ## v2026.12.22.3 — 2026-12-22
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) now accepts `claude-opus-5-6` and `claude-sonnet-5-6`. Both IDs previously returned 404. The five existing models remain available (#5, #21).
