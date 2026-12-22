@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.22.3 — 2026-12-22
+
+Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) now accepts `claude-opus-5-6` and `claude-sonnet-5-6`. Both IDs previously returned 404. The five existing models remain available (#5, #21).
+
+Omit `thinking` or use `{"type":"adaptive"}`. Set `output_config.effort` to `low` to minimize thinking. Omit `temperature` or set it to 1. Use `tool_choice` of `auto` or `none`. Forced choices return 400.
+
 ## v2026.12.22.2 — 2026-12-22
 
 Claude Messages (`/v1/messages` and `/p/anthropic/v1/messages`) on `claude-opus-4-8`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` and `claude-fable-5-2`:
