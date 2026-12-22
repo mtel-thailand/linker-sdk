@@ -1,5 +1,15 @@
 # Changelog
 
+## v2026.12.22.6 — 2026-12-22
+
+Set the OpenAI SDK base URL to `$LINKER_URL/p/openai/v1`. The old `/v1/responses`, `/v1/models` and `/v1/images/generations` paths are deprecated. They use the same handlers and return `Deprecation` and `Link` headers without redirecting requests.
+
+- `POST /p/openai/v1/responses` now returns JSON by default instead of requiring streaming. It accepts string input and returns client `metadata` and `prompt_cache_key` in JSON and stream events. Linker adds no instructions. Streams omit `response.metadata` and renumber later events.
+- `GET /p/openai/v1/models` now returns `data[].id` instead of `models[].slug`. Update catalog readers. Reasoning levels remain available. The list omits `created`, so strict model validation can fail.
+- Responses and Models now return a Linker `x-request-id`. HTTP errors include `error.message`, `type`, `param` and `code` without a top-level `type`. Error text can differ from the Platform.
+
+Verified JSON and streaming with `gpt-6.3-astra` and OpenAI Python 2.54.0. This partially addresses #37. Use `store: false` and send history in `input`. Stored responses, `previous_response_id` and Chat Completions remain unavailable.
+
 ## v2026.12.22.5 — 2026-12-22
 
 GPT models on Linker (verified with `gpt-6.3-astra`):
