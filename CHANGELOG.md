@@ -1,5 +1,15 @@
 # Changelog
 
+## v2026.12.23.1 — 2026-12-23
+
+`POST /p/openai/v1/chat/completions` now returns a Chat completion instead of HTTP 404 for supported GPT requests. Set the OpenAI SDK base URL to `$LINKER_URL/p/openai/v1`. The root `/v1/chat/completions` path still returns 404.
+
+- Send the full `messages` history with `store: false`. Linker adds no instructions or tools. It returns one choice as JSON or a stream. Set `stream_options.include_usage` to `true` for a final usage chunk with no choices.
+- For function calls, append the assistant message and one text result per `tool_call_id`. Linker never runs client tools.
+- Use `response_format` for structured output. Set either `max_completion_tokens` or `max_tokens`, not both. A token limit can produce `finish_reason: "length"`.
+
+Verified with `gpt-6.3-astra` and OpenAI Python 2.54.0, including a streamed tool continuation and a PNG with a text file. This partially addresses #37. Stored responses and `previous_response_id` remain unavailable.
+
 ## v2026.12.22.6 — 2026-12-22
 
 Set the OpenAI SDK base URL to `$LINKER_URL/p/openai/v1`. The old `/v1/responses`, `/v1/models` and `/v1/images/generations` paths are deprecated. They use the same handlers and return `Deprecation` and `Link` headers without redirecting requests.
