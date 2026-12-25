@@ -1,5 +1,12 @@
 # Changelog
 
+## v2026.12.25.2 — 2026-12-25
+
+Gemini text is removed. Use a Claude or GPT model instead.
+
+- `/p/antigravity/v1beta/interactions` and its old path `/v1beta/interactions` now return HTTP 404. This affects `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen`. Before this release, requests to them failed with HTTP 502.
+- Gemini image models on `/p/gemini` did not change. Claude and GPT routes did not change.
+
 ## v2026.12.23.1 — 2026-12-23
 
 `POST /p/openai/v1/chat/completions` now returns a Chat completion instead of HTTP 404 for supported GPT requests. Set the OpenAI SDK base URL to `$LINKER_URL/p/openai/v1`. The root `/v1/chat/completions` path still returns 404.
