@@ -1,5 +1,15 @@
 # Changelog
 
+## v2026.12.28.3 — 2026-12-28
+
+`GET /p/gemini/v1beta/models` now lists eight models: the six existing image models and two audio models. Both use `POST /p/gemini/v1beta/models/<model>:generateContent` with the same authentication as images.
+
+- `gemini-3.8-flash-tts` returns a WAV file for narration or two-speaker dialogue. Send up to 4,000 characters. For dialogue, use two different voices and up to 12 turns.
+- `lyria-3-clip-preview` returns an MP3 clip from up to 1,000 characters of text. The duration can vary.
+- Send one text-only user turn. Omit `generationConfig.responseModalities` or set it to `["AUDIO"]`. Decode the base64 `inlineData.data` in the response. Read `inlineData.mimeType` for the file type.
+- Fixed #38. During the initial rollout, a clip shorter than 29 seconds could return HTTP 502 even if it decoded correctly. The change was rolled back. This release checks the decoded duration against the reported duration instead. Do not resend a request that reports `prompt sent: True`.
+- Audio usage includes token counts when available. Missing audio cost data does not mean the cost is zero.
+
 ## v2026.12.25.2 — 2026-12-25
 
 Gemini text is removed. Use a Claude or GPT model instead.
