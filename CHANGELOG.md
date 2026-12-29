@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.29.1 — 2026-12-29
+
+Fixed #39 for Claude Messages (`POST /p/anthropic/v1/messages` and `POST /v1/messages`). A single empty `system` text block with `cache_control` could cause HTTP 502. Linker now treats it as an omitted system prompt. Cache settings on nonempty text and on the request itself stay in place.
+
+This applies to all supported Claude models. Both JSON and streaming requests passed live checks on `claude-sonnet-5-5`. No client change is required.
+
 ## v2026.12.28.3 — 2026-12-28
 
 `GET /p/gemini/v1beta/models` now lists eight models: the six existing image models and two audio models. Both use `POST /p/gemini/v1beta/models/<model>:generateContent` with the same authentication as images.
