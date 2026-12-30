@@ -1,5 +1,17 @@
 # Changelog
 
+## v2026.12.30.1 — 2026-12-30
+
+Claude Messages: `POST /p/anthropic/v1/messages` and `POST /v1/messages`. These changes apply to supported Claude models. Feature availability depends on the model.
+
+- Document citations now work without a server tool. JSON replies include source locations. Streams send `citations_delta`. Keep the citations when you replay the assistant reply.
+- Linker now forwards `strict: true` with the original tool schema (#3). Previously, Linker checked the setting but did not request enforcement. Unsupported schema keywords can now cause HTTP 400. Do not run unfinished tool calls.
+- A valid `system` message after a complete user turn keeps its role (#28). Previously, Linker converted it to labelled user text. Some legacy placements still use that fallback.
+- You can now add or remove custom tools and MCP references between turns (#26, #27). You can also set `context_management.edits` to clear old tool results or trigger compaction (#15).
+- For an on-demand summary, send `compaction: {"type":"summarize"}` without `context_management`. Replay the signed block unchanged. If `usage.iterations` is present, sum those entries instead of adding them to the top-level counts.
+
+Live checks used `claude-haiku-5-5`. Citations and strict tool calls worked in JSON and streaming replies. Context editing cleared two tool results. Threshold compaction paused with a summary, and signed replay preserved a fact. A system instruction produced the requested format, but not every instruction check matched. The MCP check covered an undeclared server, not a live connection.
+
 ## v2026.12.29.1 — 2026-12-29
 
 Fixed #39 for Claude Messages (`POST /p/anthropic/v1/messages` and `POST /v1/messages`). A single empty `system` text block with `cache_control` could cause HTTP 502. Linker now treats it as an omitted system prompt. Cache settings on nonempty text and on the request itself stay in place.
