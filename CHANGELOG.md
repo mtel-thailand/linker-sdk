@@ -1,5 +1,14 @@
 # Changelog
 
+## v2026.12.31.1 — 2026-12-31
+
+Gemini images: `POST /p/gemini/v1beta/models/<model>:generateContent`.
+
+- Fixed #40: `gemini-3-pro-image` could return HTTP 500 before generation when `generationConfig.topP` was set. It now applies the requested value before generation.
+- Fixed #41: `gemini-nano-banana-3` could return HTTP 500 after generating an image with `generationConfig.imageConfig.imageSize` set to `8K`. It now returns the original image without a second generation request.
+
+Live checks on 2026-12-31: `topP: 0.7` returned a 1408 × 768 JPEG. The first 8K download timed out after generation. A separate square 8K request returned an 8192 × 8192 JPEG. Both downloaded images returned HTTP 200 and decoded successfully.
+
 ## v2026.12.30.1 — 2026-12-30
 
 Claude Messages: `POST /p/anthropic/v1/messages` and `POST /v1/messages`. These changes apply to supported Claude models. Feature availability depends on the model.
